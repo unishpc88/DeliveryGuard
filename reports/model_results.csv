@@ -1,0 +1,5 @@
+model,split,MAE,RMSE,R2
+Baseline (always predict the mean),train,7.533,9.309,0.0
+Baseline (always predict the mean),validation,7.513,9.276,-0.0
+Linear Regression,train,4.609,5.766,0.616
+Linear Regression,validation,4.618,5.755,0.615
