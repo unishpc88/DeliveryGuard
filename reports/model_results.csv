@@ -1,5 +1,13 @@
-model,split,MAE,RMSE,R2
-Baseline (always predict the mean),train,7.533,9.309,0.0
-Baseline (always predict the mean),validation,7.513,9.276,-0.0
-Linear Regression,train,4.609,5.766,0.616
-Linear Regression,validation,4.618,5.755,0.615
+model,split,MAE,RMSE,R2,fit_seconds
+Baseline (always predict the mean),train,7.533,9.309,0.0,0.1
+Baseline (always predict the mean),validation,7.513,9.276,-0.0,0.1
+Linear Regression,train,4.609,5.766,0.616,0.2
+Linear Regression,validation,4.618,5.755,0.615,0.2
+Decision Tree,train,3.711,4.75,0.74,0.2
+Decision Tree,validation,3.756,4.805,0.732,0.2
+Random Forest,train,2.368,3.003,0.896,3.4
+Random Forest,validation,3.105,3.92,0.821,3.4
+XGBoost,train,3.083,3.847,0.829,0.9
+XGBoost,validation,3.203,4.03,0.811,0.9
+LightGBM,train,2.957,3.686,0.843,0.5
+LightGBM,validation,3.105,3.911,0.822,0.5
