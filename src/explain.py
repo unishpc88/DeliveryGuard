@@ -29,16 +29,18 @@ def original_feature(col):
     raise ValueError(f"Cannot map column '{col}' back to an original feature.")
 
 
-def get_shap_values(pipeline, X):
+def get_shap_values(pipeline, X, explainer=None):
     """Return the preprocessed rows, their SHAP values and the base value.
 
     SHAP values are in the model's output units: minutes for the regression model,
     log-odds for the classifier. base_value is the model's average output, and
     base_value + the sum of one row's SHAP values equals that row's prediction.
+    Pass a ready-made `explainer` to avoid rebuilding it on every call.
     """
     prep, model = pipeline.named_steps["prep"], pipeline.named_steps["model"]
     X_t = prep.transform(X)
-    explainer = shap.TreeExplainer(model)
+    if explainer is None:
+        explainer = shap.TreeExplainer(model)
     values = explainer.shap_values(X_t)
     if isinstance(values, list):           # some versions return one array per class
         values = values[-1]
@@ -47,7 +49,6 @@ def get_shap_values(pipeline, X):
         values = values[:, :, -1]
     base = float(np.ravel(explainer.expected_value)[-1])
     return X_t, values, base
-
 
 def group_shap(values, columns):
     """Add up the SHAP values of columns that came from the same original feature."""
