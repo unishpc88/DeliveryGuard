@@ -1,7 +1,8 @@
-"""Model definitions and a fit-and-score helper for DeliveryGuard."""
+"""Model definitions, fit-and-score helper and the final model for DeliveryGuard."""
 
 import time
 
+import joblib
 import pandas as pd
 from lightgbm import LGBMRegressor
 from sklearn.dummy import DummyRegressor
@@ -11,7 +12,18 @@ from sklearn.pipeline import Pipeline
 from sklearn.tree import DecisionTreeRegressor
 from xgboost import XGBRegressor
 
+from src.data_loader import PROJECT_ROOT
 from src.preprocessing import RANDOM_STATE, build_preprocessor, evaluate
+from src.tuning import LIGHTGBM_FIXED
+
+MODELS_DIR = PROJECT_ROOT / "models"
+FINAL_MODEL_PATH = MODELS_DIR / "delivery_time_lightgbm.joblib"
+
+# Chosen on the validation set (notebook 05, tuning rounds 1 and 2) by a rule
+# that was written down before any test-set score was computed.
+FINAL_LIGHTGBM_PARAMS = dict(
+    n_estimators=200, learning_rate=0.03, num_leaves=127, min_child_samples=20,
+)
 
 
 def get_models():
@@ -57,3 +69,23 @@ def fit_and_score(models, X_train, y_train, X_val, y_val):
                          **evaluate(pipe, X, y), "fit_seconds": seconds})
         print(f"Finished {name} in {seconds}s")
     return pd.DataFrame(rows), fitted
+
+
+def build_final_pipeline():
+    """An unfitted pipeline: preprocessing + the tuned LightGBM model."""
+    model = LGBMRegressor(**FINAL_LIGHTGBM_PARAMS, **LIGHTGBM_FIXED)
+    return Pipeline([("prep", build_preprocessor()), ("model", model)])
+
+
+def save_model(pipeline, path=FINAL_MODEL_PATH):
+    """Save a fitted pipeline to models/."""
+    path.parent.mkdir(parents=True, exist_ok=True)
+    joblib.dump(pipeline, path)
+    return path
+
+
+def load_model(path=FINAL_MODEL_PATH):
+    """Load a saved pipeline."""
+    if not path.exists():
+        raise FileNotFoundError(f"{path} not found. Run notebooks/05_regression_models.ipynb first.")
+    return joblib.load(path)

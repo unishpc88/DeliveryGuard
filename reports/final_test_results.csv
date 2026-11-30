@@ -1,0 +1,4 @@
+model,MAE,RMSE,R2
+"LightGBM (final, tuned)",3.086,3.875,0.836
+Linear Regression,4.707,5.896,0.621
+Baseline (always predict the mean),7.75,9.582,-0.0
