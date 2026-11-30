@@ -71,22 +71,39 @@ def category_effect(grouped, X_raw, feature):
             .agg(orders="size", mean_shap="mean").round(2))
 
 
+def sigmoid(x):
+    """Turn log-odds into a probability between 0 and 1."""
+    return 1 / (1 + np.exp(-np.asarray(x, dtype=float)))
+
+
+def _format_value(v):
+    """Show numbers with at most 2 decimals ('10.99', '4.7', '1'); leave text as it is."""
+    try:
+        return f"{float(v):.2f}".rstrip("0").rstrip(".")
+    except (TypeError, ValueError):
+        return str(v)
+
+
 def explain_order(grouped, X_raw, base, i, top=8):
-    """Break one order's prediction into per-feature contributions."""
+    """Break one order's prediction into per-feature contributions.
+
+    Returns the `top` largest contributions and base + the sum of ALL contributions
+    (minutes for the regression model, log-odds for the classifier).
+    """
     row = grouped.iloc[i]
     out = pd.DataFrame({
-        "value": X_raw.iloc[i].reindex(row.index).astype(str).values,
+        "value": [_format_value(v) for v in X_raw.iloc[i].reindex(row.index)],
         "contribution": row.values,
     }, index=row.index)
     out = out.reindex(out["contribution"].abs().sort_values(ascending=False).index)
     return out.head(top), base + row.sum()
 
 
-def plot_order(ax, contrib, title):
-    """Horizontal bars: red pushes the predicted time up, green pushes it down."""
+def plot_order(ax, contrib, title, xlabel="Contribution to predicted time (min)"):
+    """Horizontal bars: red pushes the prediction up, green pushes it down."""
     labels = [f"{f} = {v}" for f, v in zip(contrib.index, contrib["value"])]
     colors = ["#c44e52" if c > 0 else "#55a868" for c in contrib["contribution"]]
     ax.barh(labels[::-1], contrib["contribution"].values[::-1], color=colors[::-1])
     ax.axvline(0, color="black", linewidth=0.8)
-    ax.set_xlabel("Contribution to predicted time (min)")
+    ax.set_xlabel(xlabel)
     ax.set_title(title, fontsize=10)
