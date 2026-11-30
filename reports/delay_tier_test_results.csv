@@ -1,0 +1,4 @@
+tier,orders,delayed_orders,delayed_rate,share_of_all_orders,share_of_all_delays
+Low,4631,100,0.022,0.681,0.058
+Medium,725,322,0.444,0.107,0.187
+High,1448,1303,0.9,0.213,0.755
