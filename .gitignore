@@ -4,3 +4,4 @@ __pycache__/
 data/raw/
 .DS_Store
 data/processed/*.csv
+pipeline_check/
