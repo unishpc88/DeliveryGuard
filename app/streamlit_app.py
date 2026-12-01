@@ -215,9 +215,11 @@ with tabs[2]:
             st.warning(w)
         left, right = st.columns(2)
         avg = result["average_prediction_min"]
+        diff = round(result["predicted_minutes"] - avg)
         left.metric("Predicted delivery time", f"{result['predicted_minutes']:.0f} min",
-                    delta=f"{result['predicted_minutes'] - avg:+.0f} min vs the {avg:.0f} min average",
-                    delta_color="inverse")
+                    delta=(f"{diff:+d} min vs the {avg:.0f} min average" if diff
+                           else f"same as the {avg:.0f} min average"),
+                    delta_color="inverse" if diff else "off")
         right.metric("Chance of taking longer than 32 min", format_chance(result["delay_probability"]))
         tier_banner(result)
 
