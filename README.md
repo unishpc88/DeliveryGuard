@@ -129,7 +129,11 @@ DeliveryGuard/
 │   ├── tuning.py               # hyperparameter search
 │   ├── train_classifier.py     # delay label, classifier, risk tiers
 │   ├── explain.py              # SHAP helpers
-│   └── predict.py              # prediction core used by the dashboard
+│   ├── predict.py              # prediction core used by the dashboard
+│   └── run_pipeline.py         # raw CSV to saved models in one command
+├── tests/
+│   └── test_deliveryguard.py   # pytest suite
+├── pytest.ini
 ├── requirements.txt
 └── README.md
 ```
@@ -152,12 +156,15 @@ python -m pip install -r requirements.txt
 
 **2. Get the data.** Download the *Zomato Delivery Operations Analytics Dataset* from Kaggle (author `saurabhbadole`) and save the CSV as `data/raw/Zomato Dataset.csv`. The data is not stored in this repository.
 
-**3. Build the data files.** Run these notebooks in order, using the `venv` kernel:
+**3. Build the data and the models with one command**
 
-1. `02_data_cleaning.ipynb` creates `data/processed/cleaned_data.csv`
-2. `04_feature_engineering.ipynb` creates `data/processed/model_data.csv`
+```bash
+python -m src.run_pipeline
+```
 
-Notebooks 01, 03, 05, 06 and 07 explore the data and train, evaluate and explain the models. The saved models and figures are already in the repository, so you only need to rerun those notebooks to reproduce the results yourself. Run all notebooks in numerical order for the full pipeline.
+This cleans the data, builds the features, retrains the final delivery-time model and the delay classifier, scores them once on the test set, and saves the models and result tables. It finishes in seconds. It also compares its numbers with the ones in this README and reports any difference. It overwrites the files in `models/` and the test-result tables in `reports/`. To try it without touching them, run `python -m src.run_pipeline --out-dir pipeline_check`.
+
+The pipeline does not repeat the model comparison, the tuning search, the date-based check or the SHAP figures. Those are in the notebooks, and the figures are already in the repository.
 
 **4. Start the dashboard**
 
@@ -165,7 +172,15 @@ Notebooks 01, 03, 05, 06 and 07 explore the data and train, evaluate and explain
 streamlit run app/streamlit_app.py
 ```
 
-The saved models load only with compatible library versions, so use the versions in `requirements.txt`.
+**5. Run the tests**
+
+```bash
+python -m pytest
+```
+
+68 tests cover the time parsing, coordinate fixes, input validation, feature lists, delay labels, risk tiers and the prediction core. The last four need the saved models and `data/processed/model_data.csv`, so run step 3 first. They are skipped if those files are missing.
+
+To explore or reproduce the analysis step by step, run the notebooks in numerical order using the `venv` kernel. The saved models load only with compatible library versions, so use the versions in `requirements.txt`.
 
 ## Data
 
