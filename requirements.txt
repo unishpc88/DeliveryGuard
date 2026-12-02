@@ -1,17 +1,9 @@
 pandas==3.1.1
 numpy==2.5.5
-matplotlib==3.11.2
-seaborn==0.13.2
 scikit-learn==1.9.1
 lightgbm==4.7.0
 xgboost==3.4.1
 shap==0.54.1
 joblib==1.6.0
+matplotlib==3.11.2
 streamlit==1.67.0
-
-# only needed to run the notebooks
-jupyter==1.1.1
-ipykernel==7.4.0
-
-# only needed to run the tests
-pytest==9.2.0

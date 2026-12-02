@@ -151,7 +151,8 @@ git clone https://github.com/unishpc88/DeliveryGuard.git
 cd DeliveryGuard
 python -m venv venv
 venv\Scripts\activate          # on Mac/Linux: source venv/bin/activate
-python -m pip install -r requirements.txt
+python -m pip install -r requirements.txt       # enough for the pipeline and the dashboard
+python -m pip install -r requirements-dev.txt   # also installs what the notebooks and tests need
 ```
 
 **2. Get the data.** Download the *Zomato Delivery Operations Analytics Dataset* from Kaggle (author `saurabhbadole`) and save the CSV as `data/raw/Zomato Dataset.csv`. The data is not stored in this repository.
