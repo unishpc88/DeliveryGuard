@@ -52,6 +52,8 @@ def format_chance(p):
 def tier_banner(result):
     message = (f"{result['risk_tier']} delay risk: estimated {format_chance(result['delay_probability'])} "
                f"chance of taking longer than {result['delay_threshold_min']:.0f} min")
+    if result["warnings"]:
+        message += " (unusual input: see the warnings on the prediction tab before relying on this)"
     {"Low": st.success, "Medium": st.warning, "High": st.error}[result["risk_tier"]](message)
 
 

@@ -1,0 +1,128 @@
+{
+ "counts": {
+  "Festival": {
+   "No": 44460,
+   "Yes": 896
+  },
+  "City": {
+   "Metropolitan": 33976,
+   "Urban": 10034,
+   "Semi-Urban": 164
+  },
+  "Type_of_vehicle": {
+   "motorcycle": 26324,
+   "scooter": 15173,
+   "electric_scooter": 3791,
+   "bicycle": 68
+  },
+  "multiple_deliveries": {
+   "1": 28080,
+   "0": 13949,
+   "2": 1985,
+   "3": 361
+  },
+  "Weather_conditions": {
+   "Fog": 7642,
+   "Stormy": 7541,
+   "Cloudy": 7515,
+   "Sandstorms": 7463,
+   "Windy": 7380,
+   "Sunny": 7202
+  },
+  "Road_traffic_density": {
+   "Low": 15348,
+   "Jam": 14099,
+   "Medium": 10906,
+   "High": 4405
+  },
+  "Vehicle_condition": {
+   "0": 14985,
+   "2": 14938,
+   "1": 14916,
+   "3": 517
+  },
+  "order_hour": {
+   "21": 4675,
+   "19": 4581,
+   "22": 4553,
+   "20": 4523,
+   "23": 4471,
+   "18": 4463,
+   "17": 4264,
+   "10": 1973,
+   "11": 1948,
+   "9": 1927,
+   "8": 1797,
+   "12": 886,
+   "15": 870,
+   "14": 791,
+   "13": 781,
+   "16": 703,
+   "0": 428
+  },
+  "distance_band": {
+   "long": 20947,
+   "medium": 16261,
+   "short": 8148
+  }
+ },
+ "totals": {
+  "Festival": 45356,
+  "City": 44174,
+  "Type_of_vehicle": 45356,
+  "multiple_deliveries": 44375,
+  "Weather_conditions": 44743,
+  "Road_traffic_density": 44758,
+  "Vehicle_condition": 45356,
+  "order_hour": 43634,
+  "distance_band": 45356
+ },
+ "ranges": {
+  "Delivery_person_Age": [
+   20.0,
+   39.0
+  ],
+  "Delivery_person_Ratings": [
+   3.5,
+   5.0
+  ],
+  "distance_km": [
+   1.5697770542334049,
+   21.976878759277987
+  ]
+ },
+ "hour_traffic": {
+  "0|Low": 428,
+  "8|Low": 1797,
+  "9|Low": 1927,
+  "10|Low": 1973,
+  "11|High": 1759,
+  "11|Low": 189,
+  "12|High": 886,
+  "13|High": 781,
+  "14|High": 791,
+  "15|High": 86,
+  "15|Medium": 784,
+  "16|Medium": 703,
+  "17|Medium": 4264,
+  "18|Medium": 4463,
+  "19|Jam": 4157,
+  "19|Medium": 424,
+  "20|Jam": 4523,
+  "21|Jam": 4675,
+  "22|Jam": 403,
+  "22|Low": 4150,
+  "23|Low": 4471
+ },
+ "band_traffic": {
+  "long|Jam": 8962,
+  "long|Low": 5886,
+  "long|Medium": 5828,
+  "medium|High": 2421,
+  "medium|Jam": 5137,
+  "medium|Low": 3413,
+  "medium|Medium": 5078,
+  "short|High": 1984,
+  "short|Low": 6049
+ }
+}

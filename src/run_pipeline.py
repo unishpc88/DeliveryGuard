@@ -5,7 +5,8 @@ Usage, from the project folder with the venv active:
     python -m src.run_pipeline                             # overwrite models/ and reports/
 
 --out-dir only moves the models and result tables. The cleaned and model-ready
-data always go to data/processed/.
+data go to data/processed/, and the input summary (used by the dashboard's
+warnings) always goes to reports/input_stats.json.
 """
 
 import argparse
@@ -22,6 +23,7 @@ from src.cleaning import clean_data, save_cleaned_data
 from src.data_loader import PROJECT_ROOT, load_raw_data
 from src.eda_helpers import load_clean_data
 from src.features import build_model_data, save_model_data
+from src.input_stats import save_input_stats
 from src.preprocessing import build_preprocessor, evaluate, load_model_data, split_data
 from src.train_classifier import (
     DECISION_CUTOFF, DELAY_MODEL_PATH, RISK_HIGH_CUT, RISK_LOW_CUT,
@@ -32,12 +34,14 @@ from src.train_regression import FINAL_MODEL_PATH, build_final_pipeline, save_mo
 
 
 def prepare_data():
-    """Raw CSV -> cleaned CSV -> model-ready CSV, then load the model-ready data."""
+    """Raw CSV -> cleaned CSV -> model-ready CSV -> input summary, then load the model-ready data."""
     clean = clean_data(load_raw_data())
     print("  cleaned data:", save_cleaned_data(clean), clean.shape)
     model_df = build_model_data(load_clean_data())
     print("  model data:  ", save_model_data(model_df), model_df.shape)
-    return load_model_data()
+    df = load_model_data()
+    print("  input stats: ", save_input_stats(df))
+    return df
 
 
 def train_regression(splits, models_dir, reports_dir):

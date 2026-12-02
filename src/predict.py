@@ -8,7 +8,8 @@ import shap
 
 from src.explain import explain_order, get_shap_values, group_shap
 from src.features import CATEGORICAL_FEATURES, NUMERIC_FEATURES
-from src.preprocessing import load_model_data, prepare_categoricals
+from src.input_stats import load_input_stats, stat_key
+from src.preprocessing import prepare_categoricals
 from src.train_classifier import assign_risk_tier, load_classifier
 from src.train_regression import load_model
 
@@ -161,26 +162,21 @@ class DeliveryGuardPredictor:
         self._reg_explainer = shap.TreeExplainer(self.reg.named_steps["model"])
         self._clf_explainer = shap.TreeExplainer(self.clf.named_steps["model"])
 
-        # Training data, used only to warn about rare inputs (never to change a prediction).
-        self._ref = load_model_data()
-        self._ranges = {c: (self._ref[c].quantile(0.01), self._ref[c].quantile(0.99))
-                        for c in ["Delivery_person_Age", "Delivery_person_Ratings", "distance_km"]}
+        # Counts of the training orders, used only to warn about rare inputs
+        # (never to change a prediction).
+        self._stats = load_input_stats()
+        self._ranges = {c: tuple(v) for c, v in self._stats["ranges"].items()}
 
     # ---- warnings about inputs the model has rarely or never seen ----
     def _share(self, col, value):
-        series = self._ref[col].dropna()
-        if col in ("multiple_deliveries", "order_hour"):
-            match = (series == float(value)).sum()
-        elif col == "Vehicle_condition":
-            match = (series.astype(int) == int(value)).sum()
-        else:
-            match = (series.astype(str) == str(value)).sum()
-        return match / len(series), int(match)
+        n = self._stats["counts"][col].get(stat_key(col, value), 0)
+        return n / self._stats["totals"][col], n
 
     def _combo(self, col, value, traffic):
-        ref = self._ref
-        cond = (ref[col] == float(value)) if col == "order_hour" else (ref[col] == value)
-        return int((cond & (ref["Road_traffic_density"] == traffic)).sum()), int(cond.sum())
+        pairs = self._stats["hour_traffic" if col == "order_hour" else "band_traffic"]
+        count = pairs.get(f"{stat_key(col, value)}|{traffic}", 0)
+        total = self._stats["counts"][col].get(stat_key(col, value), 0)
+        return count, total
 
     def _warnings(self, inputs):
         out = []
