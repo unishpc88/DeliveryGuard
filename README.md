@@ -1,5 +1,9 @@
 # 🚚 DeliveryGuard: Delivery Time and Delay-Risk Prediction
 
+**Live demo:** [deliveryguard-app.streamlit.app](https://deliveryguard-app.streamlit.app)
+
+*The app is hosted on Streamlit Community Cloud. If it has been idle, the first load may take a moment.*
+
 DeliveryGuard predicts how long a food delivery will take, estimates the chance that it will be slow, and explains which factors drove each prediction. It is an end-to-end machine learning project: data cleaning, exploratory analysis, feature engineering, model comparison, SHAP explanations and a Streamlit dashboard.
 
 ![Dashboard: delivery time prediction](docs/screenshots/prediction.png)
