@@ -1,0 +1,65 @@
+[
+ {
+  "id": "clock_traffic",
+  "figure": "22_audit_clock.png",
+  "title": "Traffic follows the clock",
+  "evidence": "For 13 of 17 order hours, one traffic level covers at least 99% of orders. Guessing each hour's most common traffic level gets 97% of orders right, against 34% for one guess made without the hour.",
+  "reading": "Real traffic varies from day to day at the same hour, so an hour that almost fixes it suggests a rule built into the data. The model cannot separate traffic from time of day, and inputs such as Jam traffic at 9am are outside what it has seen."
+ },
+ {
+  "id": "clock_distance",
+  "figure": "22_audit_clock.png",
+  "title": "Delivery distance follows the clock too",
+  "evidence": "For 8 of 17 order hours, one distance band (short, medium or long) covers at least 99% of orders. The hour fixes the band for 72% of orders, against 46% for one guess without it.",
+  "reading": "A trip does not get longer because of the hour it was ordered. This suggests distance, traffic and hour were generated together."
+ },
+ {
+  "id": "distance_levels",
+  "figure": "23_audit_levels.png",
+  "title": "Distance takes about a dozen values",
+  "evidence": "Distance takes only 12 distinct values when rounded to 0.1 km, from 1.6 to 22.0 km, with between 551 and 4,133 orders per value. The latitude and longitude gaps between the restaurant and the delivery point are equal in 100.0% of orders.",
+  "reading": "Real trips form a continuous range. A few fixed values with equal latitude and longitude gaps suggest the delivery point was created by adding a fixed offset to the restaurant."
+ },
+ {
+  "id": "rider_variation",
+  "figure": "24_audit_riders.png",
+  "title": "A rider's age and rating change between orders",
+  "evidence": "Across 1,320 riders, 0% have a single recorded age and 0% a single rating (missing values ignored). The typical rider's age varies by 19 years and their rating by 1.2 points between orders.",
+  "reading": "In real data a rider's age is fixed and a rating changes slowly. Here both behave like per-order attributes, so what the model learned about age and rating should not be read as a statement about riders."
+ },
+ {
+  "id": "pickup_gap",
+  "figure": "23_audit_levels.png",
+  "title": "Pickup follows the order by fixed amounts",
+  "evidence": "Among 43,853 orders with both times, the gap between ordering and pickup takes 3 distinct values: 5 min 34%, 10 min 33%, 15 min 33%.",
+  "reading": "Real preparation times vary continuously. A handful of fixed gaps suggests the pickup time was generated from the order time."
+ },
+ {
+  "id": "balance",
+  "figure": null,
+  "title": "Categories are split almost evenly",
+  "evidence": "The 6 weather types each hold 16.2% to 17.0% of orders (an equal split would be 16.7%). The 4 order types each hold 24.7% to 25.3% (equal split 25.0%).",
+  "reading": "Real orders are rarely this evenly spread, which suggests the categories were drawn at random."
+ },
+ {
+  "id": "steps",
+  "figure": "25_audit_steps.png",
+  "title": "Delivery time jumps at age 30 and rating 4.5",
+  "evidence": "Average delivery time is 23.0 min below age 30 and 29.5 min from age 30. Riders aged 29 average 22.9 min and aged 30 29.2. Ratings below 4.5 average 35.0 min and ratings from 4.5 24.3; ratings of 4.4 average 34.8 and of 4.5 23.6.",
+  "reading": "A one-year or one-tenth-of-a-point change moving the average by several minutes looks like a rule, not a gradual effect. The models learned these steps and rely on age and rating heavily."
+ },
+ {
+  "id": "festival",
+  "figure": null,
+  "title": "Festival orders are always slow and sit in slow conditions",
+  "evidence": "100% of the 896 festival orders took longer than 32 min, against 23% of other orders. 70% of festival orders are in Jam traffic, against 30% of other orders.",
+  "reading": "The festival effect cannot be separated from the conditions it comes with, so the festival flag alone explains only part of the extra time."
+ },
+ {
+  "id": "missing_festival",
+  "figure": null,
+  "title": "Orders with no festival value are unusually fast",
+  "evidence": "The 228 orders with no festival value all took between 10 and 14 min (average 11.2), against an overall average of 26.3 min.",
+  "reading": "Ordinary missing values do not usually select a narrow band of delivery times. These rows were left out of modeling."
+ }
+]
