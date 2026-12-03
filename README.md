@@ -107,38 +107,57 @@ The Streamlit app has six tabs: overview and limitations, dataset insights, deli
 ```
 DeliveryGuard/
 ├── app/
-│   └── streamlit_app.py        # dashboard
+│   └── streamlit_app.py            # dashboard: 7 tabs, input form, warnings, data audit
 ├── data/
-│   ├── raw/                    # original CSV (not in Git, see below)
-│   └── processed/              # cleaned and model-ready data (not in Git)
-├── docs/screenshots/           # dashboard screenshots
-├── models/                     # saved regression and delay-risk models
+│   ├── raw/                        # original Kaggle CSV (not in Git)
+│   └── processed/                  # cleaned_data.csv, model_data.csv (not in Git)
+├── docs/
+│   ├── MODEL_CARD.md               # intended use, limits, known failure cases
+│   └── screenshots/                # dashboard screenshots used in the README
+├── models/
+│   ├── delivery_time_lightgbm.joblib   # final regression pipeline
+│   └── delay_risk_lightgbm.joblib      # delay classifier plus tier cut-offs
 ├── notebooks/
-│   ├── 01_dataset_understanding.ipynb
-│   ├── 02_data_cleaning.ipynb
-│   ├── 03_eda.ipynb
-│   ├── 04_feature_engineering.ipynb
-│   ├── 05_regression_models.ipynb
-│   ├── 06_delay_risk.ipynb
-│   ├── 07_explainability.ipynb
-│   └── 08_prediction_tests.ipynb
-├── reports/                    # result tables and figures
+│   ├── 01_dataset_understanding.ipynb  # shape, types, missing values, anomalies
+│   ├── 02_data_cleaning.ipynb          # runs src/cleaning.py, checks the results
+│   ├── 03_eda.ipynb                    # target, weather, traffic, distance, hours
+│   ├── 04_feature_engineering.ipynb    # features and the excluded columns
+│   ├── 05_regression_models.ipynb      # six models, tuning, residuals, test score
+│   ├── 06_delay_risk.ipynb             # delay label, classifier, risk tiers
+│   ├── 07_explainability.ipynb         # SHAP for both models
+│   ├── 08_prediction_tests.ipynb       # checks of the prediction core
+│   └── 09_data_audit.ipynb             # evidence the data looks generated
+├── reports/
+│   ├── final_test_results.csv          # regression test scores
+│   ├── model_results.csv               # all models on validation data
+│   ├── delay_test_results.csv          # classifier test scores
+│   ├── delay_tier_test_results.csv     # risk tier table
+│   ├── tuning_lightgbm.csv             # hyperparameter search results
+│   ├── tuning_xgboost.csv
+│   ├── input_stats.json                # counts behind the rare-input warnings
+│   ├── audit_findings.json             # findings shown in the Data audit tab
+│   └── figures/                        # 25 charts (01 to 25), used by the README and dashboard
 ├── src/
-│   ├── data_loader.py          # load the raw CSV
-│   ├── cleaning.py             # cleaning functions
-│   ├── eda_helpers.py          # load cleaned data, save figures
-│   ├── features.py             # feature engineering and feature lists
-│   ├── preprocessing.py        # split, imputation, encoding, evaluation
-│   ├── train_regression.py     # regression models and the final model
-│   ├── tuning.py               # hyperparameter search
-│   ├── train_classifier.py     # delay label, classifier, risk tiers
-│   ├── explain.py              # SHAP helpers
-│   ├── predict.py              # prediction core used by the dashboard
-│   └── run_pipeline.py         # raw CSV to saved models in one command
+│   ├── data_loader.py                  # load the raw CSV
+│   ├── cleaning.py                     # cleaning functions
+│   ├── eda_helpers.py                  # load cleaned data, save figures
+│   ├── features.py                     # feature engineering and feature lists
+│   ├── preprocessing.py                # split, imputation, encoding, evaluation
+│   ├── train_regression.py             # regression models and the final model
+│   ├── tuning.py                       # hyperparameter search
+│   ├── train_classifier.py             # delay label, classifier, risk tiers
+│   ├── explain.py                      # SHAP helpers
+│   ├── audit.py                        # data audit measurements and figures
+│   ├── input_stats.py                  # counts used by the dashboard warnings
+│   ├── predict.py                      # prediction core used by the dashboard
+│   └── run_pipeline.py                 # raw CSV to saved models in one command
 ├── tests/
-│   └── test_deliveryguard.py   # pytest suite
+│   ├── test_deliveryguard.py           # 68 tests: parsing, validation, features, tiers, predictions
+│   └── test_audit.py                   # 14 tests: the data audit
+├── .gitignore
 ├── pytest.ini
-├── requirements.txt
+├── requirements.txt                    # runtime libraries (used by the live app)
+├── requirements-dev.txt                # adds notebook and test tools
 └── README.md
 ```
 
@@ -183,7 +202,7 @@ streamlit run app/streamlit_app.py
 python -m pytest
 ```
 
-68 tests cover the time parsing, coordinate fixes, input validation, feature lists, delay labels, risk tiers and the prediction core. The last four need the saved models and `data/processed/model_data.csv`, so run step 3 first. They are skipped if those files are missing.
+82 tests cover the time parsing, coordinate fixes, input validation, feature lists, delay labels, risk tiers, the prediction core and the data audit. The last four need the saved models and `data/processed/model_data.csv`, so run step 3 first. They are skipped if those files are missing.
 
 To explore or reproduce the analysis step by step, run the notebooks in numerical order using the `venv` kernel. The saved models load only with compatible library versions, so use the versions in `requirements.txt`.
 
