@@ -14,6 +14,7 @@ import pandas as pd
 import streamlit as st
 
 from src.predict import ALLOWED_VALUES, DEFAULT_INPUTS, DeliveryGuardPredictor
+from src.audit import load_audit
 
 FIGURES = ROOT / "reports" / "figures"
 REPORTS = ROOT / "reports"
@@ -112,7 +113,8 @@ st.title("🚚 DeliveryGuard")
 st.caption("Delivery time prediction and delay-risk analysis, explained with SHAP")
 
 tabs = st.tabs(["1. Overview", "2. Dataset insights", "3. Delivery time prediction",
-                "4. Delay risk analysis", "5. Feature importance", "6. Model performance"])
+                "4. Delay risk analysis", "5. Feature importance", "6. Model performance",
+                "7. Data audit"])
 
 # ---------- 1. Overview ----------
 with tabs[0]:
@@ -151,7 +153,8 @@ with tabs[0]:
         "- **Unusual input combinations are less reliable.** The page warns when the data contains few "
         "similar orders."
     )
-
+    st.caption("The measurements behind these warnings are in the **Data audit** tab "
+               "(tab 7), with the evidence and my reading kept separate.")
 # ---------- 2. Dataset insights ----------
 with tabs[1]:
     st.header("Dataset insights")
@@ -340,3 +343,30 @@ with tabs[5]:
         "- The risk tiers were changed once after the first test scoring, based on validation data, and the "
         "test tier table was recomputed."
     )
+    # ---------- 7. Data audit ----------
+with tabs[6]:
+    st.header("Data audit")
+    st.write("Before trusting any model, I checked whether the data behaves like recorded deliveries. "
+             "Each finding separates what was **measured** from what I **read into it**. "
+             "The readings are interpretation, not proof.")
+    findings = load_audit()
+    if not findings:
+        st.warning("reports/audit_findings.json is missing. Run notebooks/09_data_audit.ipynb to create it.")
+    else:
+        for f in findings:
+            with st.expander(f["title"], expanded=(f["id"] == "clock_traffic")):
+                st.markdown(f"**Measured:** {f['evidence']}")
+                st.markdown(f"**Reading:** {f['reading']}")
+                if f.get("figure"):
+                    show_figure(f["figure"])
+        st.subheader("What this means for the models")
+        st.markdown(
+            "- **Scores describe this dataset**, not real delivery operations.\n"
+            "- **Traffic, distance and order hour overlap**, so inputs such as Jam traffic at 9am are outside "
+            "what the models have seen. The prediction tab warns about them.\n"
+            "- **Rider age and rating drive the predictions here** (validation error rose from 3.05 to 3.79 min "
+            "without age), but they are not stable properties of riders in this data. They should not be read "
+            "as statements about riders.\n"
+            "- **The festival effect is tangled with other slow conditions.**\n"
+            "- **228 orders with no festival value were left out** of the models."
+        )

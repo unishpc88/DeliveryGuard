@@ -210,10 +210,31 @@ To explore or reproduce the analysis step by step, run the notebooks in numerica
 - **Pickup time:** only known after the order is placed, so using it would leak the answer.
 - **Order type:** no effect on delivery time (26.2 to 26.4 min for every type).
 - **Raw coordinates:** replaced by distance.
+## Data audit
+
+Before trusting any model, I checked whether the data behaves like recorded deliveries. In several measurable ways it does not. Each row shows what was **measured** on the cleaned data (reproducible with `notebooks/09_data_audit.ipynb`) and what it **suggests**. The suggestions are interpretation, not proof.
+
+| Pattern | Measured | What it suggests |
+|---|---|---|
+| Traffic follows the clock | For 13 of 17 order hours, one traffic level covers at least 99% of orders. Guessing each hour's most common level gets 97% right, against 34% without the hour. | Traffic was generated from the hour, so the models cannot separate the two. |
+| Distance follows the clock | For 8 of 17 hours, one distance band covers at least 99% of orders. The hour fixes the band for 72% of orders, against 46% without it. | Distance, traffic and hour were generated together. |
+| Distance takes 12 values | 12 distinct values (1.6 to 22.0 km). Latitude and longitude gaps are equal in 100.0% of orders. | The delivery point was created by adding a fixed offset to the restaurant. |
+| Riders have no stable age or rating | Across 1,320 riders, none has a single recorded age or rating. The typical rider's age varies by 19 years and their rating by 1.2 points between orders. | Age and rating behave like per-order attributes, not properties of a person. |
+| Fixed pickup gaps | The gap between ordering and pickup is 5, 10 or 15 minutes (34%, 33%, 33%). | Pickup times were generated from order times. |
+| Even splits | The 6 weather types hold 16.2% to 17.0% of orders each, and the 4 order types 24.7% to 25.3%. | Categories were drawn at random. |
+| Step effects | Average delivery time is 23.0 min below age 30 and 29.5 from 30. It is 35.0 min for ratings below 4.5 and 24.3 from 4.5. | These look like rules, not gradual effects. |
+| Festival orders | All 896 festival orders took longer than 32 min (23% of other orders did). 70% are in Jam traffic (30% of other orders). | The festival effect cannot be separated from the conditions it comes with. |
+| Missing festival values | The 228 orders with no festival value all took 10 to 14 min (average 11.2, against 26.3 overall). | Not ordinary missing values. These rows were left out of the models. |
+
+![Traffic and distance by order hour](reports/figures/22_audit_clock.png)
+
+![Rider age and rating step effects](reports/figures/25_audit_steps.png)
+
+**What this means for the models:** the scores describe this dataset and not real deliveries, inputs such as Jam traffic at 9am are outside what the models have seen (the dashboard warns about them), and rider age and rating drive the predictions here without being stable properties of riders. They should not be read as statements about riders.
 
 ## Limitations and honest caveats
 
-1. **The data looks partly generated.** Distance takes only about 12 distinct values (1.6 to 22 km). Traffic follows the clock almost exactly (Low at night, High around midday, Jam in the evening). Delivery distance, traffic and time of day are tied together. A rider's age and rating change from order to order, and several effects are clean steps (rider age 30, rider rating 4.5, distance about 10 km). Conclusions apply to this dataset, not to real operations.
+1. **The data looks partly generated.** Distance takes only about 12 distinct values (1.6 to 22 km). Traffic follows the clock almost exactly (Low at night, High around midday, Jam in the evening). Delivery distance, traffic and time of day are tied together. A rider's age and rating change from order to order, and several effects are clean steps (rider age 30, rider rating 4.5, distance about 10 km). Conclusions apply to this dataset, not to real operations. See the [data audit](#data-audit) for the measurements.
 2. **"Delayed" is a relative label.** It means slower than 75% of the training deliveries, not a missed promise to a customer.
 3. **Rider age and rating drive the predictions here.** Removing age raised the validation error from 3.05 to 3.79 min, and removing both to 4.32 min. This is a pattern in the data. A real delivery system should not penalise riders because of their age.
 4. **Festival effects are tangled with other slow conditions.** All 896 festival orders took longer than 32 minutes, and they cluster in Jam traffic (70% vs 30% for other orders), Cloudy or Fog weather and one vehicle condition code. The festival flag alone adds only part of the extra time.
